@@ -189,23 +189,25 @@ export default function AddTransactionPage() {
       </div>
 
       {/* Amount */}
-      <div className="mt-5 rounded-3xl bg-card px-5 py-5 text-center">
-        <p className="text-[13px] text-muted">Amount</p>
-        <div className="mt-1 flex items-center justify-center">
+      <div className="mt-5 cursor-text rounded-3xl bg-card px-5 py-5 text-center" onClick={() => amountRef.current?.focus()}>
+        <label htmlFor="amount" className="block text-[13px] text-muted">Amount — tap to type</label>
+        <label htmlFor="amount" className="mt-1 flex min-h-[56px] items-center justify-center">
           <span className={cn('mr-1 text-[34px] font-bold', amountTone)}>৳</span>
           <input
             ref={amountRef}
+            id="amount"
+            type="text"
+            autoComplete="off"
             value={f.amount}
             onChange={(e) => set('amount', e.target.value.replace(/[^\d.,]/g, ''))}
             inputMode="decimal"
             enterKeyHint="done"
-            autoFocus={!editing}
             placeholder="0"
             aria-label="Amount"
-            className={cn('min-w-[1ch] max-w-[260px] bg-transparent text-left text-[44px] font-bold leading-none tabular-nums outline-none placeholder:text-muted/50', amountTone)}
-            style={{ fontSize: 44, width: `${Math.max(1, f.amount.length) + 0.4}ch` }}
+            className={cn('min-w-[3ch] max-w-[260px] bg-transparent text-center text-[44px] font-bold leading-none tabular-nums outline-none placeholder:text-muted/50', amountTone)}
+            style={{ fontSize: 44, width: `${Math.max(3, f.amount.length) + 0.5}ch` }}
           />
-        </div>
+        </label>
         <FieldError>{errors.amount}</FieldError>
         {selectedDebt && maxRepay > 0 && (
           <button onClick={() => set('amount', paisaToInput(maxRepay))} className="mt-2 rounded-full bg-primary/15 px-3 py-1 text-[12px] font-semibold text-primary">

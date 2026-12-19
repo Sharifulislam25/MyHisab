@@ -17,6 +17,8 @@
   input[type='date']::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; width: 100%; height: 100%; cursor: pointer; }
   input[type='date'] { position: relative; }
   button { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  /* iOS needs text inputs to stay selectable, or the keyboard may not open. */
+  input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 }
 
 @layer components {
