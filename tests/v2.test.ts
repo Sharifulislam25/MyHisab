@@ -29,7 +29,7 @@ describe('database migration v1 → v2', () => {
 
     const v2 = new MyHisabDB(name);
     await v2.open();
-    expect(v2.verno).toBe(2);
+    expect(v2.verno).toBe(3);
     const c = await v2.contacts.get('c1');
     expect(c).toMatchObject({ name: 'Rahim', notes: 'old note', description: '', avatar: '', archived: false });
     expect(await v2.transactions.count()).toBe(1);
@@ -101,7 +101,7 @@ describe('people', () => {
     await profileRepository.save({ name: 'Me', email: '', avatar: '' });
     await contactAdmin.create({ name: 'Karim', phone: '018', description: 'Friend', notes: '', avatar: '' });
     const b = await buildBackup();
-    expect(b.version).toBe(2);
+    expect(b.version).toBe(3);
     await Promise.all(db.all.map((t) => t.clear()));
     const ok = await inspectBackup(JSON.stringify(b));
     expect(ok.ok).toBe(true);

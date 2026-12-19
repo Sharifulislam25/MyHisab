@@ -141,3 +141,19 @@ export interface DebtWithStats extends Debt {
   status: DebtStatus;
   payments: DebtPayment[];
 }
+
+export type ReminderRepeat = 'none' | 'monthly' | 'yearly';
+
+/** A user-made reminder (bills, payments, anything with a date). Debt due dates are shown automatically and are not stored here. */
+export interface Reminder {
+  id: string;
+  title: string;
+  date: ISODate;
+  amount: Paisa | null;
+  notes: string;
+  repeat: ReminderRepeat;
+  contactId: string | null;
+  done: boolean;
+  createdAt: number;
+  updatedAt: number;
+}

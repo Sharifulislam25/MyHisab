@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArchiveRestore, ChevronRight, Pencil, Phone, Plus, StickyNote, Trash2 } from 'lucide-react';
+import { ArchiveRestore, ChevronRight, MessageSquareText, Pencil, Phone, Plus, StickyNote, Trash2 } from 'lucide-react';
+import { AskMessageSheet, type AskTarget } from '@/components/AskMessageSheet';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/database/db';
 import { useContact, useDebts, useWalletMap } from '@/hooks/useData';
@@ -28,6 +29,7 @@ export default function PersonPage() {
   const { confirm, toast } = useFeedback();
   const [editing, setEditing] = useState(false);
   const [txId, setTxId] = useState<string | null>(null);
+  const [ask, setAsk] = useState<AskTarget | null>(null);
   const [tab, setTab] = useState<'debts' | 'repayments' | 'all'>('debts');
   const txs = useLiveQuery(async () => (contactId ? (await db.transactions.where('contactId').equals(contactId).toArray()).sort(byNewest) : []), [contactId]);
 
@@ -94,6 +96,16 @@ export default function PersonPage() {
         <Link to={`/add?type=borrowed&person=${encodeURIComponent(name)}`} className="flex h-12 items-center justify-center gap-1 rounded-xl bg-card text-[14px] font-semibold"><Plus className="size-4 text-expense" /> Borrow</Link>
       </div>
 
+      {(t.receivable > 0 || t.payable > 0) && (
+        <Button variant="secondary" className="mt-2 w-full" onClick={() => {
+          const kind = t.receivable > 0 ? 'receive' : 'pay';
+          const due = mine.filter((d) => d.outstanding > 0 && d.direction === (kind === 'receive' ? 'lent' : 'borrowed') && d.dueDate).map((d) => d.dueDate!).sort()[0] ?? null;
+          setAsk({ name, phone: contact.phone, amount: kind === 'receive' ? t.receivable : t.payable, due, kind });
+        }}>
+          <MessageSquareText /> {t.receivable > 0 ? `Ask ${first} for ${formatTaka(t.receivable)}` : `Message ${first} about ${formatTaka(t.payable)}`}
+        </Button>
+      )}
+
       {contact.notes && (
         <Card className="mt-3">
           <p className="mb-1 flex items-center gap-1.5 text-[13px] font-medium text-muted"><StickyNote className="size-3.5" /> Notes</p>
@@ -150,6 +162,7 @@ export default function PersonPage() {
 
       <ContactEditSheet open={editing} contact={contact} onClose={() => setEditing(false)} />
       <TransactionDetailSheet id={txId} onClose={() => setTxId(null)} />
+      <AskMessageSheet target={ask} onClose={() => setAsk(null)} />
     </>
   );
 }

@@ -3,7 +3,8 @@ import { Check, Download, FileJson, FileSpreadsheet, Info, Moon, ShieldCheck, Su
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/database/db';
 import { useSettings, useWallets } from '@/hooks/useData';
-import { settingsRepository } from '@/repositories/settingsRepository';
+import { settingsRepository, DEFAULT_SETTINGS } from '@/repositories/settingsRepository';
+import { Textarea } from '@/components/ui/input';
 import { THEMES, type ThemePreset } from '@/lib/themes';
 import {
   backupFileName, buildBackup, buildTransactionsCsv, clearAllData, csvFileName, describeCounts, inspectBackup, restoreBackup, shareOrDownload, type BackupCheck,
@@ -16,7 +17,7 @@ import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { useFeedback } from '@/components/Feedback';
 import { cn } from '@/lib/utils';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 export default function SettingsPage() {
   const settings = useSettings();
@@ -126,6 +127,20 @@ export default function SettingsPage() {
         </div>
       </Card>
 
+      <SectionTitle><span id="reminders" className="scroll-mt-24">Reminders & messages</span></SectionTitle>
+      <Card className="space-y-4 shadow-card">
+        <div>
+          <p className="mb-1.5 text-[15px]">Extra alert before a due date</p>
+          <NativeSelect value={String(settings.reminderDaysBefore)} onChange={(e) => settingsRepository.set('reminderDaysBefore', Number(e.target.value))}>
+            {[0, 1, 2, 3, 7].map((d) => <option key={d} value={d}>{d === 0 ? 'Only on the day' : `${d} day${d > 1 ? 's' : ''} before`}</option>)}
+          </NativeSelect>
+          <p className="mt-1.5 text-[12px] text-muted">Used for “Add to Calendar” and for what counts as “coming up”.</p>
+        </div>
+        <TemplateField label="Asking someone to pay you back" value={settings.askTemplate} onSave={(v) => settingsRepository.set('askTemplate', v)} fallback={DEFAULT_SETTINGS.askTemplate} />
+        <TemplateField label="Message to someone you owe" value={settings.oweTemplate} onSave={(v) => settingsRepository.set('oweTemplate', v)} fallback={DEFAULT_SETTINGS.oweTemplate} />
+        <p className="text-[12px] text-muted">Placeholders: <b>{'{name}'}</b> first name, <b>{'{amount}'}</b> amount due, <b>{'{due}'}</b> due date, <b>{'{me}'}</b> your name.</p>
+      </Card>
+
       <SectionTitle><span id="backup" className="scroll-mt-24">Backup & restore</span></SectionTitle>
       <Card className="shadow-card">
         <div className={cn('mb-4 flex gap-3 rounded-xl p-3 text-[13px]', last ? 'bg-primary/10 text-primary' : 'bg-amber-500/10 text-amber-500')}>
@@ -189,6 +204,22 @@ export default function SettingsPage() {
         )}
       </Sheet>
     </>
+  );
+}
+
+function TemplateField({ label, value, onSave, fallback }: { label: string; value: string; onSave: (v: string) => void; fallback: string }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  const dirty = v !== value;
+  return (
+    <div>
+      <p className="mb-1.5 text-[15px]">{label}</p>
+      <Textarea value={v} onChange={(e) => setV(e.target.value)} className="min-h-[96px] text-[15px]" maxLength={600} />
+      <div className="mt-1.5 flex justify-between">
+        <button className="text-[13px] text-muted" onClick={() => { setV(fallback); onSave(fallback); }}>Reset</button>
+        {dirty && <button className="text-[13px] font-semibold text-primary" onClick={() => onSave(v.trim() || fallback)}>Save message</button>}
+      </div>
+    </div>
   );
 }
 

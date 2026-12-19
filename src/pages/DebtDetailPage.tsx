@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Pencil, Plus, Trash2, CalendarClock, StickyNote } from 'lucide-react';
+import { Pencil, Plus, Trash2, CalendarClock, CalendarPlus, MessageSquareText, StickyNote } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '@/database/db';
+import { useSettings } from '@/hooks/useData';
+import { AskMessageSheet, type AskTarget } from '@/components/AskMessageSheet';
+import { buildDueItems, icsForItem } from '@/lib/reminders';
+import { openCalendarEvents } from '@/utils/calendar';
+import { todayISO } from '@/utils/date';
 import { useDebt, useWalletMap } from '@/hooks/useData';
 import { PageHeader } from '@/components/PageHeader';
 import { Card, SectionTitle } from '@/components/ui/card';
@@ -22,6 +29,9 @@ export default function DebtDetailPage() {
   const { confirm, toast } = useFeedback();
   const [repayOpen, setRepayOpen] = useState(false);
   const [txId, setTxId] = useState<string | null>(null);
+  const [ask, setAsk] = useState<AskTarget | null>(null);
+  const settings = useSettings();
+  const contact = useLiveQuery(() => (debt ? db.contacts.get(debt.contactId) : undefined), [debt?.contactId]);
 
   if (debt === undefined) return <PageHeader title="Debt" back="/debts" />;
 
@@ -73,6 +83,19 @@ export default function DebtDetailPage() {
         <Button className="mt-3 w-full" onClick={() => setRepayOpen(true)}><Plus /> {lent ? 'Record repayment received' : 'Record repayment made'}</Button>
       )}
 
+      {debt.status !== 'paid' && (
+        <div className={cn('mt-2 grid gap-2', debt.dueDate ? 'grid-cols-2' : 'grid-cols-1')}>
+          <Button variant="secondary" onClick={() => setAsk({ name: debt.personName, phone: contact?.phone ?? '', amount: debt.outstanding, due: debt.dueDate, kind: lent ? 'receive' : 'pay' })}>
+            <MessageSquareText /> {lent ? 'Ask for money' : 'Message'}
+          </Button>
+          {debt.dueDate && (
+            <Button variant="secondary" onClick={() => { const [item] = buildDueItems([debt], [], todayISO(), settings.reminderDaysBefore); if (item) openCalendarEvents([icsForItem(item, settings.reminderDaysBefore)]); }}>
+              <CalendarPlus /> Remind me
+            </Button>
+          )}
+        </div>
+      )}
+
       <SectionTitle>Repayment history</SectionTitle>
       {debt.payments.length === 0 ? (
         <Card><p className="py-4 text-center text-[14px] text-muted">No repayments yet.</p></Card>
@@ -95,6 +118,7 @@ export default function DebtDetailPage() {
 
       <RepaymentSheet debt={debt} open={repayOpen} onOpenChange={setRepayOpen} />
       <TransactionDetailSheet id={txId} onClose={() => setTxId(null)} />
+      <AskMessageSheet target={ask} onClose={() => setAsk(null)} />
     </>
   );
 }

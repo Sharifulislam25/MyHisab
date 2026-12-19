@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronRight, HandCoins, ShieldAlert, UserRound, Wallet as WalletIcon, X } from 'lucide-react';
 import { db } from '@/database/db';
-import { useDebtTotals, useProfile, useRecentTransactions, useSettings, useTransactions, useWalletBalances } from '@/hooks/useData';
+import { useDebtTotals, useDueItems, useProfile, useRecentTransactions, useSettings, useTransactions, useWalletBalances } from '@/hooks/useData';
 import { Card, SectionTitle } from '@/components/ui/card';
 import { Money } from '@/components/Money';
 import { Icon } from '@/components/Icon';
@@ -13,6 +13,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { summarize } from '@/lib/finance';
 import { formatMonth, monthKey, monthRange } from '@/utils/date';
 import { formatTaka } from '@/utils/money';
+import { dueLabel } from '@/lib/reminders';
+import { cn } from '@/lib/utils';
 
 const HomeTrend = lazy(() => import('@/charts/HomeTrend'));
 
@@ -33,6 +35,7 @@ export default function HomePage() {
   const debts = useDebtTotals();
   const settings = useSettings();
   const s = useMemo(() => summarize(monthTxs ?? []), [monthTxs]);
+  const upcoming = (useDueItems() ?? []).filter((i) => i.status !== 'later');
 
   const backupDue = settings.lastBackupAt == null
     ? (recent?.length ?? 0) > 0
@@ -88,6 +91,25 @@ export default function HomePage() {
           <span className="flex-1">Data lives only on this device. Back it up.</span>
           <ChevronRight className="size-4" />
         </Link>
+      )}
+
+      {upcoming.length > 0 && (
+        <>
+          <SectionTitle action={<Link to="/reminders" className="text-[13px] font-medium text-primary">All</Link>}>Coming up</SectionTitle>
+          <Link to="/reminders" className="block divide-y divide-border/50 overflow-hidden rounded-2xl bg-card shadow-card">
+            {upcoming.slice(0, 3).map((i) => (
+              <div key={i.key} className="flex items-center gap-3 px-4 py-3">
+                <span className={cn('size-2.5 shrink-0 rounded-full', i.status === 'overdue' ? 'bg-expense' : i.status === 'today' ? 'bg-amber-500' : 'bg-primary')} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-medium">{i.title}</p>
+                  <p className={cn('text-[12px]', i.status === 'overdue' ? 'text-expense' : 'text-muted')}>{dueLabel(i)}</p>
+                </div>
+                {i.amount != null && <span className="text-[14px] font-semibold tabular-nums">{formatTaka(i.amount, { compact: true })}</span>}
+              </div>
+            ))}
+            {upcoming.length > 3 && <p className="px-4 py-2.5 text-center text-[13px] font-medium text-primary">+{upcoming.length - 3} more</p>}
+          </Link>
+        </>
       )}
 
       {/* 5. Monthly summary */}

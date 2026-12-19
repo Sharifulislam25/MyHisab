@@ -7,6 +7,9 @@ export interface AppSettings {
   backupReminderDays: number;
   theme: string;
   contrast: 'standard' | 'high';
+  reminderDaysBefore: number;
+  askTemplate: string;
+  oweTemplate: string;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -16,6 +19,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   backupReminderDays: 7,
   theme: 'midnight',
   contrast: 'standard',
+  reminderDaysBefore: 2,
+  askTemplate: 'Hi {name}, just a friendly reminder about the {amount} I lent you{due}. Could you let me know when you can return it? Thanks! — {me}',
+  oweTemplate: 'Hi {name}, about the {amount} I owe you{due} — I haven’t forgotten and will pay it back soon. Thanks for your patience! — {me}',
 };
 
 export const settingsRepository = {

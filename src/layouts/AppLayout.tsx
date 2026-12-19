@@ -8,7 +8,7 @@ const items: { to: string; label: string; icon: typeof Home; end?: boolean; prim
   { to: '/transactions', label: 'Transactions', icon: List },
   { to: '/add', label: 'Add', icon: Plus, primary: true },
   { to: '/people', label: 'People', icon: Users, also: ['/people', '/debts'] },
-  { to: '/profile', label: 'Profile', icon: UserRound, also: ['/profile', '/settings', '/wallets', '/categories', '/reports'] },
+  { to: '/profile', label: 'Profile', icon: UserRound, also: ['/profile', '/settings', '/reminders', '/wallets', '/categories', '/reports'] },
 ];
 
 function BottomNav() {

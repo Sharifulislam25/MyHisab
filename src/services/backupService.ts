@@ -6,7 +6,7 @@ import { TX_TYPE_META } from '@/lib/txTypes';
 import { toISODate } from '@/utils/date';
 
 export const BACKUP_APP = 'MyHisab';
-export const BACKUP_VERSION = 2;
+export const BACKUP_VERSION = 3;
 
 const ts = z.number().int().nonnegative();
 const paisa = z.number().int();
@@ -22,6 +22,10 @@ const transactionS = z.object({
 });
 const contactS = z.object({
   id, name: z.string(), phone: z.string().default(''), notes: z.string().default(''), description: z.string().default(''), avatar: z.string().default(''), archived: z.boolean().default(false), createdAt: ts, updatedAt: ts,
+});
+const reminderS = z.object({
+  id, title: z.string(), date, amount: paisa.nullable().default(null), notes: z.string().default(''), repeat: z.enum(['none', 'monthly', 'yearly']).default('none'),
+  contactId: z.string().nullable().default(null), done: z.boolean().default(false), createdAt: ts, updatedAt: ts,
 });
 const profileS = z.object({ id: z.literal('me'), name: z.string(), email: z.string().default(''), avatar: z.string().default(''), createdAt: ts, updatedAt: ts });
 const debtS = z.object({ id, direction: z.enum(['lent', 'borrowed']), contactId: z.string(), personName: z.string(), amount: paisa.positive(), date, dueDate: date.nullable(), walletId: id, description: z.string(), notes: z.string(), transactionId: id, createdAt: ts, updatedAt: ts });
@@ -41,6 +45,7 @@ export const backupSchema = z.object({
     debtPayments: z.array(paymentS),
     settings: z.array(settingS),
     profiles: z.array(profileS).default([]),
+    reminders: z.array(reminderS).default([]),
   }),
 });
 
@@ -48,10 +53,10 @@ export type Backup = z.infer<typeof backupSchema>;
 
 export async function buildBackup(): Promise<Backup> {
   return db.transaction('r', db.all, async () => {
-    const [wallets, categories, transactions, contacts, debts, debtPayments, settings, profiles] = await Promise.all([
-      db.wallets.toArray(), db.categories.toArray(), db.transactions.toArray(), db.contacts.toArray(), db.debts.toArray(), db.debtPayments.toArray(), db.settings.toArray(), db.profiles.toArray(),
+    const [wallets, categories, transactions, contacts, debts, debtPayments, settings, profiles, reminders] = await Promise.all([
+      db.wallets.toArray(), db.categories.toArray(), db.transactions.toArray(), db.contacts.toArray(), db.debts.toArray(), db.debtPayments.toArray(), db.settings.toArray(), db.profiles.toArray(), db.reminders.toArray(),
     ]);
-    return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data: { wallets, categories, transactions, contacts, debts, debtPayments, settings, profiles } } as Backup;
+    return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data: { wallets, categories, transactions, contacts, debts, debtPayments, settings, profiles, reminders } } as Backup;
   });
 }
 
@@ -125,6 +130,7 @@ export async function restoreBackup(b: Backup, mode: 'replace' | 'merge'): Promi
     const keep = mode === 'merge' ? b.data.settings.filter((s) => s.key !== 'lastBackupAt') : b.data.settings;
     await db.settings.bulkPut(keep);
     if (b.data.profiles.length) await db.profiles.bulkPut(b.data.profiles);
+    if (b.data.reminders.length) await db.reminders.bulkPut(b.data.reminders);
     await db.settings.put({ key: 'seeded', value: true });
   });
 }

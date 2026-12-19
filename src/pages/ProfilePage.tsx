@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Database, HandCoins, Info, List, Palette, PieChart, Settings, Shapes, UserRound, Wallet, type LucideIcon } from 'lucide-react';
-import { useDebtTotals, useProfile, useWalletBalances } from '@/hooks/useData';
+import { BellRing, ChevronRight, Database, HandCoins, Info, List, Palette, PieChart, Settings, Shapes, UserRound, Wallet, type LucideIcon } from 'lucide-react';
+import { useDebtTotals, useDueItems, useProfile, useWalletBalances } from '@/hooks/useData';
 import { PageHeader } from '@/components/PageHeader';
 import { Avatar } from '@/components/DebtBits';
 import { ProfileEditSheet } from '@/components/ProfileEditSheet';
@@ -32,6 +32,8 @@ export default function ProfilePage() {
   const wb = useWalletBalances();
   const debts = useDebtTotals();
   const [edit, setEdit] = useState(false);
+  const dueItems = useDueItems();
+  const due = dueItems?.filter((i) => i.status !== 'later').length ?? 0;
 
   return (
     <>
@@ -48,6 +50,7 @@ export default function ProfilePage() {
       <Group title="Financial management" items={[
         { to: '/wallets', label: 'Wallets', icon: Wallet, color: '#22C55E', detail: wb ? formatTaka(wb.total, { compact: true }) : undefined },
         { to: '/debts', label: 'Debts & loans', icon: HandCoins, color: '#F59E0B', detail: debts && (debts.receivable || debts.payable) ? `${formatTaka(debts.receivable, { compact: true })} / ${formatTaka(debts.payable, { compact: true })}` : undefined },
+        { to: '/reminders', label: 'Reminders', icon: BellRing, color: '#F43F5E', detail: due ? `${due} due` : undefined },
         { to: '/transactions', label: 'Income & expenses', icon: List, color: '#3B82F6' },
         { to: '/categories', label: 'Categories', icon: Shapes, color: '#8B5CF6' },
         { to: '/reports', label: 'Reports', icon: PieChart, color: '#06B6D4' },

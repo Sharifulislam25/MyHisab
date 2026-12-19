@@ -2,6 +2,14 @@
 
 A fast, offline-first personal finance app built for iPhone (Safari → Add to Home Screen). It also works on desktop and tablets. All data stays on your device in IndexedDB. There is no server and no account.
 
+## What's new in v1.2
+
+- **Reminders** (Profile → Reminders): debts with a due date show up automatically, alongside your own reminders for bills and payments. These can repeat monthly or yearly.
+- **Add to Calendar**: creates an iPhone Calendar event with alerts at 9:00 on the day and a set number of days before. Calendar delivers the notification even when MyHisab is closed.
+- **Ask for money / message**: a ready-made message you can edit before sending, via SMS, WhatsApp, the share sheet or copy. You can change the default wording in Settings → Reminders & messages, using placeholders for the name, amount, due date and your name.
+- **"Coming up" card** on Home, and a count of overdue and due-today items on the Home Screen app icon (iOS 16.4+ when installed).
+- Reminders are included in backups. The database upgrades to v3 without changing any existing data.
+
 ## What's new in v1.1
 
 - **New navigation**: Home · Transactions · Add · People · Profile.

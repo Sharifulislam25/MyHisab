@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { buildDueItems } from '@/lib/reminders';
+import { toISODate } from '@/utils/date';
 import { useMemo } from 'react';
 import { db } from '@/database/db';
 import type { Category, CategoryKind, Contact, DebtWithStats, Transaction, Wallet } from '@/types';
@@ -79,4 +81,19 @@ export function useProfile() {
 
 export function useContact(id: string | undefined) {
   return useLiveQuery(() => (id ? db.contacts.get(id) : undefined), [id]);
+}
+
+export function useReminders() {
+  return useLiveQuery(() => db.reminders.orderBy('date').toArray(), []);
+}
+
+/** Everything with a deadline (open debts with a due date + custom reminders), soonest first. */
+export function useDueItems() {
+  const debts = useDebts();
+  const reminders = useReminders();
+  const settings = useSettings();
+  return useMemo(() => {
+    if (!debts || !reminders) return undefined;
+    return buildDueItems(debts, reminders, toISODate(), settings.reminderDaysBefore);
+  }, [debts, reminders, settings.reminderDaysBefore]);
 }

@@ -1,7 +1,7 @@
 {
   "name": "myhisab",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "MyHisab — offline-first personal finance & debt manager (PWA)",
   "scripts": {
